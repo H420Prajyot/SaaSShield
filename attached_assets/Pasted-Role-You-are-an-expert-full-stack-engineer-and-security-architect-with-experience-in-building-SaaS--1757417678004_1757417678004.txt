@@ -1,0 +1,79 @@
+Role:
+You are an expert full-stack engineer and security architect with experience in building SaaS vulnerability management platforms, implementing secure-by-design principles, and designing RBAC-based multi-tenant portals.
+
+Task:
+Design and implement a secure, multi-tenant client-facing VAPT reporting portal with role-based access, remediation tracking, and retest workflows, following the blueprint provided below.
+
+What to Build
+
+A secure, OWASP-compliant client portal where:
+
+Analysts publish vulnerability findings.
+
+Clients track remediation progress.
+
+Teams collaborate via comments, uploads, and status updates.
+
+Clients request retests, analysts validate, and the lifecycle is auditable.
+
+Core Features
+
+Multi-Tenant & RBAC
+
+Organizations, projects, and assets scoped per tenant.
+
+Roles: Analyst, Client Admin, Remediator, Read-only.
+
+Enforce least privilege and secure defaults.
+
+Findings Lifecycle
+
+States: Draft → Published → In Progress → Mitigated → Verified → Closed.
+
+Include CVSS scoring, CWE/OWASP mapping, reproduction steps, evidence, and remediation guidance.
+
+Retest Workflow
+
+Clients flag findings “Ready for Retest.”
+
+Analysts run retest, attach new evidence, and transition to Verified/Reopened.
+
+Asset Inventory
+
+Track Web, Mobile, Infra, Cloud assets with tags, ownership, and dashboards.
+
+Dashboards & Metrics
+
+Org/project KPIs: open by severity, SLA breaches, MTTR, assets affected.
+
+Donuts/gauges for severity, architecture type, and cyber score.
+
+Collaboration
+
+Threaded comments per finding.
+
+@mentions with email/webhook notifications.
+
+Evidence Management
+
+Secure uploads, hash tracking, redaction controls.
+
+No sensitive data in URLs or client cache.
+
+Compliance Exports
+
+One-click PDF/CSV/JSON exports.
+
+Mapped to OWASP/ISO/SOC2/PCI with audit trails.
+
+API-First
+
+Signed API endpoints for CI/CD integrations.
+
+JIRA/GitLab ticket automation.
+
+Authentication & Security
+
+SSO (SAML/OIDC), enforced MFA, tenant-specific password policies.
+
+TLS everywhere, CSP, secure cookies, RLS, rate limiting.
