@@ -8,6 +8,7 @@ import { RecentFindings } from "@/components/dashboard/recent-findings";
 import { QuickActions } from "@/components/dashboard/quick-actions";
 import { Button } from "@/components/ui/button";
 import { Plus, Bell } from "lucide-react";
+import type { UserWithOrganizations } from "@shared/schema";
 
 export default function Dashboard() {
   const { toast } = useToast();
@@ -39,7 +40,9 @@ export default function Dashboard() {
     );
   }
 
-  if (!user || !user.organizations?.length) {
+  const userWithOrgs = user as UserWithOrganizations;
+  
+  if (!userWithOrgs || !userWithOrgs.organizations?.length) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center max-w-md">
@@ -55,11 +58,11 @@ export default function Dashboard() {
     );
   }
 
-  const currentOrg = user.organizations[0]; // Use first organization for now
+  const currentOrg = userWithOrgs.organizations[0]; // Use first organization for now
 
   return (
     <div className="flex h-screen overflow-hidden" data-testid="dashboard-container">
-      <AppSidebar user={user} currentOrg={currentOrg} />
+      <AppSidebar user={userWithOrgs} currentOrg={currentOrg} />
       
       <main className="flex-1 overflow-hidden">
         {/* Header */}

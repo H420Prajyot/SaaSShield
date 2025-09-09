@@ -3,27 +3,11 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Link, useLocation } from "wouter";
-
-interface User {
-  id: string;
-  email?: string;
-  firstName?: string;
-  lastName?: string;
-  profileImageUrl?: string;
-  organizations: Array<{
-    id: string;
-    name: string;
-    role: string;
-  }>;
-}
+import type { UserWithOrganizations, OrganizationMember, Organization } from "@shared/schema";
 
 interface AppSidebarProps {
-  user: User;
-  currentOrg: {
-    id: string;
-    name: string;
-    role: string;
-  };
+  user: UserWithOrganizations;
+  currentOrg: OrganizationMember & { organization: Organization };
 }
 
 export function AppSidebar({ user, currentOrg }: AppSidebarProps) {
@@ -82,14 +66,14 @@ export function AppSidebar({ user, currentOrg }: AppSidebarProps) {
       <div className="p-4 border-b border-border">
         <div className="flex items-center space-x-3">
           <Avatar className="h-8 w-8">
-            <AvatarImage src={user.profileImageUrl} />
+            <AvatarImage src={user.profileImageUrl || undefined} />
             <AvatarFallback className="bg-accent text-accent-foreground text-sm">
-              {getInitials(user.firstName, user.lastName)}
+              {getInitials(user.firstName || undefined, user.lastName || undefined)}
             </AvatarFallback>
           </Avatar>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-medium text-foreground truncate" data-testid="user-name">
-              {getDisplayName(user.firstName, user.lastName, user.email)}
+              {getDisplayName(user.firstName || undefined, user.lastName || undefined, user.email || undefined)}
             </p>
             <p className="text-xs text-muted-foreground" data-testid="user-role">
               {getRoleDisplay(currentOrg.role)}
@@ -98,7 +82,7 @@ export function AppSidebar({ user, currentOrg }: AppSidebarProps) {
         </div>
         <div className="mt-2">
           <Badge variant="default" className="text-xs" data-testid="organization-name">
-            {currentOrg.name}
+            {currentOrg.organization.name}
           </Badge>
         </div>
       </div>

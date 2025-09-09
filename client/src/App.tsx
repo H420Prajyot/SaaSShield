@@ -9,6 +9,7 @@ import Landing from "@/pages/landing";
 import Dashboard from "@/pages/dashboard";
 import Findings from "@/pages/findings";
 import Assets from "@/pages/assets";
+import Setup from "@/pages/setup";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -33,6 +34,7 @@ function Router() {
           <Route path="/" component={Dashboard} />
           <Route path="/findings" component={Findings} />
           <Route path="/assets" component={Assets} />
+          <Route path="/setup" component={Setup} />
         </>
       )}
       <Route component={NotFound} />

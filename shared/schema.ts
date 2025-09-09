@@ -306,6 +306,11 @@ export type InsertComment = typeof comments.$inferInsert;
 export type RetestRequest = typeof retestRequests.$inferSelect;
 export type InsertRetestRequest = typeof retestRequests.$inferInsert;
 
+// Extended user type with organizations
+export type UserWithOrganizations = User & {
+  organizations: (OrganizationMember & { organization: Organization })[];
+};
+
 // Insert schemas for validation
 export const insertOrganizationSchema = createInsertSchema(organizations).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertProjectSchema = createInsertSchema(projects).omit({ id: true, createdAt: true, updatedAt: true });
