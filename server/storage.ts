@@ -368,8 +368,8 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Evidence operations
-  async createEvidence(evidence: InsertEvidence): Promise<Evidence> {
-    const [newEvidence] = await db.insert(evidence).values(evidence).returning();
+  async createEvidence(evidenceData: InsertEvidence): Promise<Evidence> {
+    const [newEvidence] = await db.insert(evidence).values(evidenceData).returning();
     return newEvidence;
   }
 

@@ -140,7 +140,7 @@ export const comments = pgTable("comments", {
   content: text("content").notNull(),
   findingId: uuid("finding_id").notNull().references(() => findings.id, { onDelete: "cascade" }),
   authorId: varchar("author_id").notNull().references(() => users.id),
-  parentId: uuid("parent_id").references(() => comments.id),
+  parentId: uuid("parent_id"),
   isInternal: boolean("is_internal").notNull().default(false),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
@@ -258,6 +258,7 @@ export const commentsRelations = relations(comments, ({ one, many }) => ({
   parent: one(comments, {
     fields: [comments.parentId],
     references: [comments.id],
+    relationName: "parentComment",
   }),
   replies: many(comments),
 }));

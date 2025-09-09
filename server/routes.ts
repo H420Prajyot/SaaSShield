@@ -390,6 +390,122 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Setup route for creating sample data
+  app.post("/api/setup", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      
+      // Create demo organization
+      const demoOrg = await storage.createOrganization({
+        name: "SecureVault Demo",
+        slug: "securevault-demo",
+        description: "Demo organization for testing VAPT portal features"
+      });
+
+      // Add current user as admin
+      await storage.addUserToOrganization({
+        userId,
+        organizationId: demoOrg.id,
+        role: "client_admin",
+      });
+
+      // Create a sample project
+      const project = await storage.createProject({
+        name: "Web Application Security Assessment",
+        description: "Security testing for main web application",
+        organizationId: demoOrg.id,
+      });
+
+      // Create sample assets
+      const webAsset = await storage.createAsset({
+        name: "Main Web Application",
+        type: "web",
+        url: "https://app.example.com",
+        description: "Primary customer-facing web application",
+        projectId: project.id,
+        organizationId: demoOrg.id,
+        tags: ["production", "critical"],
+        isActive: true,
+      });
+
+      const apiAsset = await storage.createAsset({
+        name: "REST API",
+        type: "web",
+        url: "https://api.example.com",
+        description: "Backend API services",
+        projectId: project.id,
+        organizationId: demoOrg.id,
+        tags: ["production", "api"],
+        isActive: true,
+      });
+
+      // Create sample findings
+      const findings = [
+        {
+          title: "SQL Injection in User Search",
+          description: "The user search functionality is vulnerable to SQL injection attacks, allowing attackers to potentially access unauthorized data.",
+          severity: "critical" as const,
+          status: "published" as const,
+          cvssScore: "9.1",
+          cweId: "CWE-89",
+          owaspCategory: "A03:2021",
+          reproductionSteps: "1. Navigate to /search?q=\n2. Enter payload: ' UNION SELECT * FROM users--\n3. Observe database information disclosure",
+          remediation: "Use parameterized queries or prepared statements. Implement input validation and sanitization.",
+          references: ["https://owasp.org/www-community/attacks/SQL_Injection"],
+          assetId: webAsset.id,
+          projectId: project.id,
+          organizationId: demoOrg.id,
+          reportedBy: userId,
+        },
+        {
+          title: "Cross-Site Scripting (XSS) in Comments",
+          description: "User comments are not properly sanitized, allowing execution of malicious JavaScript code.",
+          severity: "high" as const,
+          status: "in_progress" as const,
+          cvssScore: "6.1",
+          cweId: "CWE-79",
+          owaspCategory: "A07:2021",
+          reproductionSteps: "1. Post comment with payload: <script>alert('XSS')</script>\n2. View comment on public page\n3. Script executes in browser",
+          remediation: "Implement proper output encoding and Content Security Policy. Use trusted sanitization libraries.",
+          references: ["https://owasp.org/www-community/attacks/xss/"],
+          assetId: webAsset.id,
+          projectId: project.id,
+          organizationId: demoOrg.id,
+          reportedBy: userId,
+        },
+        {
+          title: "API Rate Limiting Missing",
+          description: "The API endpoints lack proper rate limiting, making them vulnerable to denial of service attacks.",
+          severity: "medium" as const,
+          status: "draft" as const,
+          cvssScore: "5.3",
+          cweId: "CWE-770",
+          owaspCategory: "A06:2021",
+          reproductionSteps: "1. Send rapid requests to /api/login\n2. No rate limiting observed\n3. Server resources consumed",
+          remediation: "Implement rate limiting middleware. Use tools like Express Rate Limit or similar.",
+          references: ["https://owasp.org/www-community/attacks/Denial_of_Service"],
+          assetId: apiAsset.id,
+          projectId: project.id,
+          organizationId: demoOrg.id,
+          reportedBy: userId,
+        }
+      ];
+
+      for (const findingData of findings) {
+        await storage.createFinding(findingData);
+      }
+
+      res.json({
+        success: true,
+        organization: demoOrg,
+        message: "Demo data created successfully. You can now explore the VAPT portal features."
+      });
+    } catch (error) {
+      console.error("Error setting up demo data:", error);
+      res.status(500).json({ message: "Failed to create demo data" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
